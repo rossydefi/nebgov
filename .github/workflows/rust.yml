@@ -37,7 +37,10 @@ jobs:
         run: sudo apt-get update && sudo apt-get install --yes shellcheck
 
       - name: Lint deployment scripts
-        run: shellcheck scripts/deploy-e2e-testnet.sh scripts/deploy-testnet.sh scripts/update-deployments.sh scripts/upgrade-contract.sh scripts/verify-deployment.sh
+        # SC2015 (info) is intentionally excluded: the scripts deliberately use
+        # `cmd 2>/dev/null && ok "..." || warn "..."` for idempotent init steps
+        # where the fallback `warn` is the expected no-op path.
+        run: shellcheck -e SC2015 scripts/deploy-e2e-testnet.sh scripts/deploy-testnet.sh scripts/update-deployments.sh scripts/upgrade-contract.sh scripts/verify-deployment.sh
 
   test:
     name: Test
